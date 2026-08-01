@@ -1,0 +1,150 @@
+-- Garante que o PlayerGui existe
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Remove instâncias anteriores para evitar duplicatas
+if PlayerGui:FindFirstChild("DamizzHubRainbow") then
+    PlayerGui.DamizzHubRainbow:Destroy()
+end
+
+-- Criação da ScreenGui principal
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DamizzHubRainbow"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = PlayerGui
+
+-- ==========================================
+-- 1. LOGO FLUTUANTE (Canto Inferior Direito)
+-- ==========================================
+local LogoButton = Instance.new("TextButton")
+LogoButton.Name = "LogoButton"
+LogoButton.Size = UDim2.new(0, 50, 0, 50)
+LogoButton.Position = UDim2.new(1, -70, 1, -70)
+LogoButton.AnchorPoint = Vector2.new(0, 0)
+LogoButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+LogoButton.Text = "DH"
+LogoButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+LogoButton.TextScaled = true
+LogoButton.Font = Enum.Font.GothamBold
+LogoButton.Parent = ScreenGui
+
+local LogoCorner = Instance.new("UICorner")
+LogoCorner.CornerRadius = UDim.new(1, 0) -- Deixa redondo
+LogoCorner.Parent = LogoButton
+
+-- Borda Rainbow na Logo
+local LogoStroke = Instance.new("UIStroke")
+LogoStroke.Thickness = 3
+LogoStroke.Parent = LogoButton
+
+-- ==========================================
+-- 2. PAINEL PRINCIPAL
+-- ==========================================
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 220, 0, 260)
+MainFrame.Position = UDim2.new(1, -290, 1, -340)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.Visible = false -- Começa fechado
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = MainFrame
+
+-- Borda Rainbow no Painel
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Thickness = 3
+MainStroke.Parent = MainFrame
+
+-- Título do Painel
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundTransparency = 1
+Title.Text = "DAMIZZ HUB"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+Title.Font = Enum.Font.GothamBold
+Title.Parent = MainFrame
+
+-- ==========================================
+-- 3. BOTÕES DO PAINEL
+-- ==========================================
+local executedCount = 0
+local function createButton(name, posY, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -20, 0, 40)
+    btn.Position = UDim2.new(0, 10, 0, posY)
+    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 14
+    btn.Font = Enum.Font.GothamSemibold
+    btn.Parent = MainFrame
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = btn
+
+    local clicked = false
+    btn.MouseButton1Click:Connect(function()
+        if not clicked then
+            clicked = true
+            btn.BackgroundColor3 = Color3.fromRGB(50, 150, 50) -- Fica verde ao executar
+            btn.Text = name .. " [OK]"
+            executedCount = executedCount + 1
+            
+            -- Executa a função do botão
+            pcall(callback)
+
+            -- Verifica se todos os 4 botões foram executados
+            if executedCount >= 4 then
+                task.wait(0.5)
+                ScreenGui:Destroy() -- Some com tudo
+            end
+        end
+    end)
+end
+
+-- Botão 1: ANTIHIT
+createButton("ANTIHIT", 50, function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/betovenr-arch/Anti-hit/refs/heads/main/Damizz%20hub"))()
+end)
+
+-- Botão 2: ANTPROMIX
+createButton("ANTPROMIX", 100, function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/betovenr-arch/PromixrypartOp/refs/heads/main/Damizz-hub"))()
+end)
+
+-- Botão 3: AUTO PROMIX
+createButton("AUTO PROMIX", 150, function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/damizzscripts-star/Primitop/refs/heads/main/Damizz%20hub"))()
+end)
+
+-- Botão 4: HITBOX
+createButton("HITBOX", 200, function()
+    loadstring(game:HttpGet("https://pastebin.com/raw/XxWj2B1j"))()
+end)
+
+-- ==========================================
+-- 4. FUNÇÕES DE INTERação E EFEITO RAINBOW
+-- ==========================================
+
+-- Abrir/Fechar painel ao clicar na logo
+LogoButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+-- Loop para animar o efeito Rainbow (RGB) nas bordas
+task.spawn(function()
+    while ScreenGui.Parent do
+        local hue = tick() % 5 / 5
+        local rainbowColor = Color3.fromHSV(hue, 1, 1)
+        
+        LogoStroke.Color = rainbowColor
+        MainStroke.Color = rainbowColor
+        
+        task.wait(0.05)
+    end
+end)
